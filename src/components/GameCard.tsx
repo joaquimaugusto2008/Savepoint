@@ -1,22 +1,32 @@
-import Link from "next/link";
 import Cover from "./Cover";
+import TiltLink from "./TiltLink";
 import { PLATFORMS, type Game } from "@/lib/types";
 
+// Mostra até 3 plataformas e resume o resto como "+N"
+function plataformas(game: Game) {
+  const nomes = game.platforms.map((p) => PLATFORMS[p].label);
+  return nomes.length > 3 ? `${nomes.slice(0, 3).join(" · ")} +${nomes.length - 3}` : nomes.join(" · ");
+}
+
+// Todos os cards têm o mesmo formato: imagem, nome, até 2 gêneros, ano e plataformas.
+// A descrição completa fica na página do jogo.
 export default function GameCard({ game }: { game: Game }) {
   return (
-    <Link className="slot" href={`/jogos/${game.slug}`}>
+    <TiltLink className="slot tilt" href={`/jogos/${game.slug}`}>
       <Cover game={game} />
       <div className="meta">
         <span className="title">{game.name}</span>
-        <div className="tags">
+        <div className="tags one">
           {game.genres.slice(0, 2).map((g) => (
             <span className="tag" key={g}>{g}</span>
           ))}
         </div>
-        {game.summary && <p className="desc">{game.summary}</p>}
-        <span className="note">{game.platforms.map((p) => PLATFORMS[p].label).join(" · ")}</span>
+        <span className="note foot">
+          {game.year ? `${game.year} · ` : ""}
+          {plataformas(game)}
+        </span>
       </div>
-    </Link>
+    </TiltLink>
   );
 }
 

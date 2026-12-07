@@ -42,7 +42,40 @@ A RAWG é gratuita e o cadastro é só com e-mail.
 
 Se a RAWG falhar por qualquer motivo, o site volta sozinho para os dados de exemplo e mostra o erro no terminal.
 
-## 3. Como o projeto está organizado
+## 3. Ligar o login (Supabase)
+
+O Supabase guarda as contas e a lista de desejos. É gratuito e o cadastro é com e-mail ou GitHub (não pede telefone).
+
+1. **Instale as bibliotecas** (uma vez), no terminal do VS Code:
+
+   ```
+   npm.cmd install @supabase/supabase-js @supabase/ssr
+   ```
+
+2. **Crie o projeto:** entre em https://supabase.com, clique em **New project**, dê o nome `SavePoint`, crie uma senha para o banco (guarde-a) e escolha a região **South America (São Paulo)**.
+3. **Crie as tabelas:** no menu do projeto, abra **SQL Editor**, clique em **New query**, cole todo o conteúdo do arquivo `supabase/schema.sql` e clique em **Run**.
+4. **Configure os endereços:** em **Authentication > URL Configuration**:
+   - Site URL: `http://localhost:3000`
+   - Redirect URLs: adicione `http://localhost:3000/auth/callback`
+5. **Copie as chaves:** em **Project Settings > API Keys** (ou no botão **Connect**), copie a **Project URL** e a **Publishable key** e coloque no `.env.local`:
+
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxxx
+   ```
+
+6. Pare o servidor (Ctrl+C) e rode `npm.cmd run dev` de novo.
+
+**Confirmação de e-mail:** por padrão o Supabase manda um e-mail de confirmação no cadastro, mas o servidor de e-mail gratuito dele envia poucas mensagens por hora. Para testar à vontade, desligue em **Authentication > Sign In / Providers > Email > Confirm email**. Antes de publicar o site, ligue de novo.
+
+**O que já funciona:**
+
+- `/entrar`: login e criação de conta (nome, e-mail e senha)
+- `/conta`: nome, lojas e plataformas preferidas, lista de desejos e botão Sair
+- Página do jogo: botão "Avisar quando entrar em promoção", que adiciona ou tira o jogo da lista de desejos
+- Menu: mostra "Entrar" ou o nome do usuário logado
+
+## 4. Como o projeto está organizado
 
 Comparando com um projeto Java:
 
@@ -66,10 +99,14 @@ src/
     platina/page.tsx          -> /platina          (lista de guias)
     platina/[slug]/page.tsx   -> /platina/elden-ring
     noticias/page.tsx         -> /noticias
+    entrar/                   -> /entrar (login e cadastro + Server Actions)
+    conta/                    -> /conta (preferências e lista de desejos)
+    auth/callback/route.ts    -> link de confirmação do e-mail
     layout.tsx                -> cabeçalho e rodapé de todas as páginas
     globals.css               -> visual do site
   components/                 -> pedaços reutilizáveis (card, busca, cabeçalho...)
-  lib/                        -> RAWG, acesso aos jogos e tipos
+  lib/                        -> RAWG, Supabase, acesso aos jogos e tipos
+  proxy.ts                    -> renova a sessão de login a cada página (o antigo "middleware")
   data/
     jogos.ts                  -> textos em português (substituem os da RAWG, que vêm em inglês)
     requisitos.ts             -> requisitos de PC por jogo
@@ -80,7 +117,7 @@ src/
 **Server vs. Client Components:** por padrão, os componentes rodam no servidor e mandam HTML pronto, o que é ótimo para o Google.
 Os arquivos que começam com `"use client"` rodam no navegador. É o caso do `Checker.tsx` (o teste de PC) e do `NavLinks.tsx`.
 
-## 4. Como adicionar conteúdo
+## 5. Como adicionar conteúdo
 
 - **Guia de platina:** adicione uma entrada em `src/data/platina.ts` usando o *slug* do jogo, que é o final do endereço do jogo na RAWG, como `elden-ring` em rawg.io/games/elden-ring. Os 8 guias atuais são rascunhos: revise antes de publicar.
 - **Requisitos de PC:** adicione em `src/data/requisitos.ts`. Os nomes de CPU e GPU precisam existir em `src/data/hardware.ts`.
@@ -88,10 +125,10 @@ Os arquivos que começam com `"use client"` rodam no navegador. É o caso do `Ch
 
 > Confira na RAWG os slugs de `minecraft`, `resident-evil-4` e `grand-theft-auto-vi`. Se forem diferentes, ajuste nos três arquivos de `src/data`.
 
-## 5. Próximas fases
+## 6. Próximas fases
 
 - [x] **Fase 1:** catálogo, página do jogo, Roda no meu PC?, platina e destaque de lançamento
-- [ ] **Fase 2:** login e cadastro (Supabase), lista de desejos
+- [x] **Fase 2:** login e cadastro (Supabase), lista de desejos
 - [ ] **Fase 3:** preços e alertas de promoção (IsThereAnyDeal, Steam, Amazon afiliados)
 - [ ] **Fase 4:** vídeos do YouTube (e lives da Twitch, que exige telefone na conta) na página do jogo
 - [ ] **Fase 5:** notícias

@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { getJogo } from "@/lib/games";
 import { REQUISITOS } from "@/data/requisitos";
 import { GUIAS } from "@/data/platina";
+import WishButton from "@/components/WishButton";
+import { criaSupabase } from "@/lib/supabase/server";
 import { PLATFORMS, type Game, type PlatformKey } from "@/lib/types";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -22,6 +24,12 @@ export default async function PaginaJogo({ params }: Props) {
   if (!jogo) notFound();
   const req = REQUISITOS[slug];
   const guia = GUIAS[slug];
+
+  // Usuário logado e se o jogo já está na lista de desejos dele
+  const sb = await criaSupabase();
+  const user = sb ? (await sb.auth.getUser()).data.user : null;
+  const seguindo =
+    !!user && !!sb && !!(await sb.from("lista_desejos").select("slug").eq("user_id", user.id).eq("slug", slug).maybeSingle()).data;
   const busca = encodeURIComponent(jogo.name);
 
   return (
@@ -38,10 +46,11 @@ export default async function PaginaJogo({ params }: Props) {
             {jogo.genres.map((g) => (
               <span key={g} className="tag" style={{ background: "rgba(255,255,255,.2)" }}>{g}</span>
             ))}
-            {jogo.free && <span className="tag" style={{ background: "var(--tur)", color: "var(--black)" }}>Gratuito</span>}
+            {jogo.free && <span className="tag" style={{ background: "var(--beige)", color: "var(--main-dark)" }}>Gratuito</span>}
           </div>
           <p>{jogo.summary}</p>
           <div className="acts">
+            {!jogo.free && <WishButton slug={slug} nome={jogo.name} logado={!!user} seguindo={seguindo} />}
             {guia && <Link className="btn" href={`/platina/${slug}`}>Guia de platina</Link>}
             {req && <Link className="btn ghost" href={`/roda?jogo=${slug}`}>Roda no meu PC?</Link>}
           </div>
