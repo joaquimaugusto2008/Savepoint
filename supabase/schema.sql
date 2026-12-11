@@ -19,6 +19,12 @@ create table if not exists public.lista_desejos (
   primary key (user_id, slug)
 );
 
+-- Permissões: usuários logados ("authenticated") podem usar as tabelas.
+-- Projetos novos do Supabase não dão essa permissão sozinhos para tabelas criadas no SQL Editor.
+grant usage on schema public to authenticated;
+grant select, insert, update on table public.perfis to authenticated;
+grant select, insert, delete on table public.lista_desejos to authenticated;
+
 -- Segurança: cada pessoa só enxerga e altera os próprios dados
 alter table public.perfis enable row level security;
 alter table public.lista_desejos enable row level security;

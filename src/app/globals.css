@@ -112,6 +112,8 @@ img { max-width: 100%; }
 .wish li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .linkbtn { background: none; border: 0; color: var(--bad); font: 600 15px var(--font-text), sans-serif; cursor: pointer; min-height: 40px; }
 .btn.seguindo { background: var(--main-dark); }
+.wishform { display: contents; }
+.wisherro { flex-basis: 100%; margin: 4px 0 0; max-width: 42em; }
 .btn:disabled { opacity: 0.7; cursor: wait; }
 
 footer { background: var(--beige); color: var(--mute); border-top: 3px solid; border-image: linear-gradient(90deg, var(--main), var(--sand)) 1; padding: 28px max(5vw, 16px); margin-top: 40px; }

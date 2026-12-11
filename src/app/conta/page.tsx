@@ -9,10 +9,10 @@ import { sair } from "@/app/entrar/actions";
 
 export const metadata: Metadata = { title: "Minha conta" };
 
-type Props = { searchParams: Promise<{ salvo?: string }> };
+type Props = { searchParams: Promise<{ salvo?: string; erro?: string }> };
 
 export default async function Conta({ searchParams }: Props) {
-  const { salvo } = await searchParams;
+  const { salvo, erro } = await searchParams;
   const sb = await criaSupabase();
   if (!sb) redirect("/entrar");
   const {
@@ -20,7 +20,7 @@ export default async function Conta({ searchParams }: Props) {
   } = await sb.auth.getUser();
   if (!user) redirect("/entrar?volta=/conta");
 
-  const [{ data: perfil }, { data: desejos }] = await Promise.all([
+  const [{ data: perfil, error: erroPerfil }, { data: desejos, error: erroDesejos }] = await Promise.all([
     sb.from("perfis").select("nome, lojas, plataformas").eq("id", user.id).maybeSingle(),
     sb.from("lista_desejos").select("slug, nome, adicionado_em").eq("user_id", user.id).order("adicionado_em", { ascending: false }),
   ]);
@@ -39,7 +39,13 @@ export default async function Conta({ searchParams }: Props) {
           </form>
         </div>
         <p className="note">Conectado como {user.email}</p>
-        {salvo && <div className="msg ok" role="status">Preferências salvas.</div>}
+        {salvo && !erro && <div className="msg ok" role="status">Preferências salvas.</div>}
+        {erro && <div className="msg erro" role="alert">{erro}</div>}
+        {!erro && (erroPerfil || erroDesejos) && (
+          <div className="msg erro" role="alert">
+            Não foi possível ler seus dados no banco: {(erroPerfil ?? erroDesejos)?.message}. Confira se o arquivo supabase/schema.sql foi rodado no SQL Editor do Supabase.
+          </div>
+        )}
 
         <div className="cols">
           <form action={salvarPreferencias}>
